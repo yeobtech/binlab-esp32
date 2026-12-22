@@ -34,7 +34,7 @@ function drawSensors(){
  $('hand').disabled=!!stream||$('noHand').checked
  $('noEcho').disabled=$('echoNear').disabled=physical
  $('sonar').disabled=physical||$('noEcho').checked
- $('echoTitle').textContent=physical?'실제 초음파':'가상 초음파'
+ $('echoTitle').textContent=physical?'초음파 센서':'물체 거리'
  $('echoVal').value=$('echoCm').textContent=distanceText(e)
  $('echoNear').textContent=physical?'ESP32':results[4]?'멀리':'가까이'
  $('echoNear').hidden=physical
@@ -48,9 +48,8 @@ function drawSensors(){
    button.lastElementChild.textContent=ruleResult(results[id])
    button.classList.toggle('yes',results[id])
  }
- const text=ruleNames[cfg.rule]+' · '+rulesText[cfg.rule]+' 열기'
  const avg=mean==null?'평균 계산 불가':'평균 '+mean+' cm'
- const msg=text+'  /  '+avg+'  ·  기준 '+cfg.range+' cm'
+ const msg=rulesText[cfg.rule]+' 열려요.'+(cfg.rule===3?' '+avg+' ·':'')+' 기준 '+cfg.range+' cm'
  if($('verdict').textContent!==msg)$('verdict').textContent=msg
 }
 function setupSensors(){

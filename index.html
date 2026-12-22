@@ -2,67 +2,86 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BinLab · 자동 쓰레기통 실험실</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="sensors.css"><link rel="icon" href="logo.svg">
+<title>BinLab · 자동 쓰레기통</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sensors.css"><link rel="stylesheet" href="learn.css"><link rel="icon" href="logo.svg">
 </head>
 <body>
 <header><nav class="wrap"><div class="brand"><img src="logo.svg" width="36" height="36" alt="">BinLab</div>
-<div class="tabs"><button id="lab" class="selected"><i data-i="flask"></i>실험실</button><button id="learn"><i data-i="cap"></i>학습하기</button><button id="history"><i data-i="book"></i>실험 기록<span id="count" hidden></span></button><button id="help"><i data-i="guide"></i>연결 가이드</button></div>
+<div class="tabs"><button id="learn" class="selected"><i data-i="cap"></i>따라 하기</button><button id="lab"><i data-i="flask"></i>자유 실험</button><button id="history"><i data-i="book"></i>실험 기록<span id="count" hidden></span></button><button id="help"><i data-i="guide"></i>연결 방법</button></div>
+<button id="stopCamera" class="outline" hidden>카메라 끄기</button>
 <button id="connect" class="outline"><i data-i="plug"></i><span>ESP32 연결</span></button></nav></header>
 <main class="wrap">
 <section id="course" hidden>
- <div class="heading"><h1>스마트 쓰레기통의 원리</h1><div class="progress"><span id="done"></span><progress id="bar" max="9" value="0" aria-label="학습 진도"></progress></div></div>
- <div id="steps" role="group" aria-label="학습 단계"></div>
+ <div class="heading">
+  <h1>자동 쓰레기통</h1>
+  <div class="progress"><span id="done"></span><progress id="bar" max="9" value="0" aria-label="마친 단계"></progress></div>
+  <button id="menu" class="outline" aria-controls="steps" aria-expanded="false">단계 선택 ▾</button>
+ </div>
+ <div id="steps" hidden role="group" aria-label="학습 단계"></div>
 </section>
-<div class="heading"><h1>자동 쓰레기통 실험실</h1><span id="mode" class="mode"><b></b>시뮬레이션</span><button id="save" class="primary"><i data-i="plus"></i>실험 기록하기</button></div>
+<div class="heading"><h1>자유 실험</h1><span id="mode" class="mode"><b></b>가상 실험</span><button id="save" class="primary"><i data-i="plus"></i>기록하기</button></div>
 <div class="dashboard">
-<section class="card" id="lesson" hidden></section>
+
 <section class="card simulation" id="sim">
 <div class="viewport" id="view">
 <div id="scene"></div>
 <div class="top-left"><span class="status" id="status"><b></b><span>뚜껑 닫힘</span></span>
 <div class="metrics"><div><i data-i="hand"></i>손 거리 <strong id="cm">45 cm</strong></div><div id="echoMetric"><i data-i="wave"></i>초음파 <strong id="echoCm"></strong></div><div><i data-i="angle"></i>현재 각도 <strong id="degrees">0°</strong></div></div></div>
-<div class="viewtools"><button title="시점 초기화" aria-label="시점 초기화" id="recenter"><i data-i="box"></i></button><button id="full" title="화면 확대" aria-label="화면 확대"><i data-i="expand"></i></button></div>
-<span class="hint"><i data-i="orbit"></i>드래그하여 회전</span>
+<div class="viewtools"><button title="처음 방향으로" aria-label="처음 방향으로" id="recenter"><i data-i="box"></i></button><button id="full" title="화면 확대" aria-label="화면 확대"><i data-i="expand"></i></button></div>
+<span class="hint"><i data-i="orbit"></i>끌어서 돌려 보기</span>
 </div>
-<div class="manual">
+<div id="ruler" hidden><div class="scale">
+ <span id="limit"></span><span id="pointer"><i data-i="hand"></i><strong id="handLabel"></strong></span>
+ </div><div class="ends"><span>가까이</span><span>멀리</span></div></div>
+<details class="manual" open><summary>거리와 규칙 바꾸기</summary>
 <div class="sensorGrid">
 <div><div class="row"><h2><i data-i="hand"></i><span id="manualTitle">가상 손 거리</span></h2><output id="handVal">45 cm</output><button id="near" class="tinted"><span>손 가까이</span></button></div>
 <div class="track"><input type="range" aria-label="가상 손 거리" id="hand" min="5" max="80" value="45"><span id="mark"></span></div>
 <div class="ends"><span>5 cm</span><label><input id="noHand" type="checkbox"> 손 없음</label><span>80 cm</span></div></div>
-<div><div class="row"><h2><i data-i="wave"></i><span id="echoTitle">가상 초음파</span></h2><output id="echoVal"></output><button id="echoNear" class="tinted">가까이</button></div>
+<div><div class="row"><h2><i data-i="wave"></i><span id="echoTitle">물체 거리</span></h2><output id="echoVal"></output><button id="echoNear" class="tinted">가까이</button></div>
 <div class="track"><input type="range" aria-label="가상 초음파 거리" id="sonar" min="2" max="80" value="15"></div>
-<div class="ends"><span>2 cm</span><label><input id="noEcho" type="checkbox"> 반사음 없음</label><span>80 cm</span></div></div>
+<div class="ends"><span>2 cm</span><label><input id="noEcho" type="checkbox"> 소리 안 돌아옴</label><span>80 cm</span></div></div>
 </div>
 <div id="rulePick" role="group" aria-label="뚜껑을 여는 방식">
- <button data-rule="0">손만<span></span></button><button data-rule="1">AND<span></span></button><button data-rule="2">OR<span></span></button><button data-rule="3">평균값<span></span></button><button data-rule="4">초음파만<span></span></button>
+ <button data-rule="0">손만<span></span></button><button data-rule="1">둘 다<small>AND</small><span></span></button><button data-rule="2">하나라도<small>OR</small><span></span></button><button data-rule="3">평균값<span></span></button><button data-rule="4">초음파만<span></span></button>
 </div>
 <div id="verdict" aria-live="polite"></div>
-</div>
-<div id="bench" hidden><div class="row"><h2><i data-i="flask"></i>직접 실험하기</h2><span id="trialCount"></span></div>
-<div id="conditions"></div><div id="trialStatus" role="status"></div></div>
+</details>
+</section>
+<section class="card" id="lesson" hidden>
+ <div class="row"><b id="unitName"></b><button id="savedLesson" class="subtle">저장한 결과</button></div>
+ <div id="predict"></div>
+ <div id="bench" hidden>
+  <div class="row"><h2 tabindex="-1" id="tryTitle">직접 해 보기</h2><span id="trialCount"></span></div>
+  <p id="directions"></p>
+  <div id="presets" hidden><button class="outline" data-close="1">둘 다 가까이</button><button class="outline" data-close="0">둘 다 멀리</button></div>
+  <div id="conditions"></div><div id="trialStatus" role="status"></div>
+  <button class="primary" id="seeResults" hidden>결과 보기 →</button>
+  <button class="subtle" id="rethink">예상 바꾸기</button>
+ </div>
+ <details id="why"><summary>원리 보기</summary><div id="concept"></div></details>
 </section>
 <aside>
-<section class="card camera"><div class="row"><h2><i data-i="camera"></i>손 인식</h2><span class="small" id="cameraState">카메라 꺼짐</span></div>
+<details class="card camera"><summary><i data-i="camera"></i> 카메라로 해 보기</summary><div class="cameraBody"><div class="row"><h2><i data-i="camera"></i>손 인식</h2><span class="small" id="cameraState">카메라 꺼짐</span></div>
 <div id="feed"><video id="video" autoplay muted playsinline></video><canvas id="landmarks"></canvas>
-<div class="placeholder"><div class="handpic"><i data-i="hand"></i></div><span id="cameraMsg">카메라로 손을 인식해 보세요</span></div>
+<div class="placeholder"><div class="handpic"><i data-i="hand"></i></div><span id="cameraMsg">영상은 저장하지 않아요</span></div>
 <span id="live">LIVE</span></div>
-<div class="camButtons"><button class="tinted" id="cam"><i data-i="video"></i><span>카메라 켜기</span></button><button class="outline" hidden id="calibrate" title="손바닥을 카메라에서 30cm 떨어뜨린 뒤 눌러 주세요">30 cm 맞춤</button></div></section>
-<section class="card settings"><div class="row"><h2><i data-i="sliders"></i>작동 설정</h2><button id="reset" class="subtle"><i data-i="reset"></i>초기화</button></div>
+<div class="camButtons"><button class="tinted" id="cam"><i data-i="video"></i><span>카메라 켜기</span></button><button class="outline" hidden id="calibrate" title="손바닥을 카메라에서 30cm 떨어뜨린 뒤 눌러 주세요">30 cm 맞춤</button></div></div></details>
+<section class="card settings"><div class="row"><h2><i data-i="sliders"></i>뚜껑 설정</h2><button id="reset" class="subtle"><i data-i="reset"></i>처음 값으로</button></div>
 <div id="ranges"></div></section>
 </aside>
 </div>
 <section class="card" id="notebook" hidden>
- <div class="results"><div class="row"><h2><i data-i="book"></i>실험 결과</h2><span id="resultCount"></span></div>
+ <div class="results"><div class="row"><h2><i data-i="book"></i><span id="resultTitle" tabindex="-1">실험 결과</span></h2><span id="resultCount"></span></div>
  <div id="observations"></div><p id="feedback"></p></div>
- <div class="reflection"><label for="reflection">관찰 노트</label><p id="prompt"></p>
- <textarea id="reflection" rows="3" maxlength="500" placeholder="예상과 비교해 알게 된 점을 써 보세요."></textarea>
+ <div class="reflection"><label for="reflection">한 줄 쓰기</label><p id="prompt"></p>
+ <textarea id="reflection" rows="3" maxlength="500" placeholder="여기에 한 줄로 적어 보세요."></textarea>
  <div id="draftState" role="status"></div></div>
- <div id="lessonActions"><button id="prev" class="outline">이전 단계</button><button id="finish" class="primary">저장하고 다음 단계로</button></div>
+ <div id="lessonActions"><button id="prev" class="outline">← 다시 실험</button><button id="finish" class="primary">저장하고 다음 →</button></div>
 </section>
-<section class="card code"><div class="row"><h2><i data-i="code"></i>실시간 코드</h2><span class="tag">ESP32 · Arduino</span><div class="tools"><button class="subtle" id="copy"><i data-i="copy"></i>코드 복사</button><button class="subtle" id="download"><i data-i="down"></i>.ino 다운로드</button></div></div>
+<details class="card code"><summary>코드 보기</summary><div class="row"><h2><i data-i="code"></i>핵심 코드</h2><span class="tag">ESP32 · Arduino</span><div class="tools"><button class="subtle" id="copy"><i data-i="copy"></i>코드 복사</button><button class="subtle" id="download"><i data-i="down"></i>파일 받기</button></div></div>
 <div class="source"><pre id="snippet"></pre><div id="explain"></div></div>
-</section>
+</details>
 </main>
 <dialog id="dialog"><div class="row"><h2 id="dialogTitle"></h2><button aria-label="닫기" id="close"><i data-i="x"></i></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>

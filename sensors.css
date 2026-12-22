@@ -30,8 +30,6 @@
 .wiring{display:grid;grid-template-columns:auto auto auto 1fr;align-items:center;justify-items:center;gap:6px 0;background:#f4f3ff;border-radius:12px;color:#514791;margin:10px 0;padding:14px 12px;font-size:14px;font-weight:630}
 .wiring span:last-child{grid-column:3;white-space:pre-line;text-align:center}
 .rowConfig{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-#steps button{font-size:14px;gap:6px}
-#steps button span{width:22px;height:22px;font-size:13px}
 .learning:not(:is([data-unit="3"],[data-unit="5"],[data-unit="6"],[data-unit="9"])) #echoMetric{display:none}
 .learning[data-unit="3"] .metrics>div:first-child{display:none}
 .learning[data-unit="9"] .viewport{min-height:320px}
@@ -41,13 +39,8 @@
  #rulePick{margin:10px 0 6px}
 }
 @media(max-width:1220px) and (min-width:1051px){
- #steps button{font-size:13px;gap:4px}
- #steps{gap:5px}
- #steps button span{width:19px;height:19px}
 }
 @media(max-width:1050px){
- #steps{grid-template-columns:repeat(3,1fr)}
- #steps button{height:38px}
  .manual{padding:13px 15px}
  .sensorGrid{gap:16px}
  .sensorGrid h2{font-size:14px}.sensorGrid h2 i{display:none}
@@ -65,13 +58,10 @@
  .sensorGrid .row{gap:9px}
  #rulePick{gap:4px;margin:12px 0 8px}
  #rulePick button{font-size:12px}
- #steps button{font-size:12px;gap:3px}
- #steps button span{width:17px;height:17px;font-size:11px}
  #verdict{font-size:12px}
  .wiring{font-size:12px}
  .compareTable td,.compareTable th{font-size:12px}
 }
 @media(max-width:360px){
- #steps button{font-size:11px}
  .compareTable td,.compareTable th{font-size:11px}
 }

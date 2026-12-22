@@ -1,7 +1,7 @@
 // Cache only the local app and model. Camera images and experiment records never enter this cache.
 const base = new URL(self.registration.scope)
 const prefix = 'binlab-static-' + (base.pathname === '/' ? '' : base.pathname + '-')
-const cacheName = prefix + 'v4'
+const cacheName = prefix + 'v5'
 const assets = [
   '/', '/index.html', '/style.css', '/logo.svg', '/app.js', '/scene.js', '/firmware.js',
   '/learn.css', '/learn.js', '/sensors.js', '/sensors.css',

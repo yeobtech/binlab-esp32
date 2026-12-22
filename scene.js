@@ -138,3 +138,31 @@ function createBin(host){
  host.onlostpointercapture=()=>drag=null
  return {reset(){yaw=.57;pitch=.335;render()},set(a){if(a!==angle){angle=a;render()}}}
 }
+
+// A side view for school computers without hardware graphics support.
+function createSideView(host){
+ host.classList.add('sideView')
+ host.innerHTML=`<svg viewBox="0 0 340 360" aria-label="쓰레기통 옆모습" role="img">
+  <defs>
+   <linearGradient id="caseColor"><stop stop-color="#d0d0ee"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#dcdbf8"/></linearGradient>
+   <linearGradient id="lidColor" x2="0" y2="1"><stop stop-color="#aa9eff"/><stop offset="1" stop-color="#6144df"/></linearGradient>
+  </defs>
+  <ellipse cx="170" cy="334" rx="102" ry="9" fill="#d4d4ed"/>
+  <path d="M98 164H242L229 313Q228 327 214 327H126Q112 327 111 313Z" fill="url(#caseColor)" stroke="#acaeda"/>
+  <rect x="93" y="158" width="154" height="12" rx="5" fill="#9896be"/>
+  <rect x="230" y="181" width="14" height="18" rx="4" fill="#34344a"/>
+  <circle cx="126" cy="311" r="23" fill="#37364e"/>
+  <circle cx="126" cy="311" r="13" fill="#9c95dc"/>
+  <circle cx="126" cy="311" r="7" fill="#6651db"/>
+  <path d="M157 220h31m-25 9 2 26h15l2-26m-14-16h9" stroke="#7560e3" stroke-width="5"/>
+  <g id="sideLid"><rect x="90" y="141" width="160" height="19" rx="8" fill="url(#lidColor)"/>
+   <circle cx="100" cy="155" r="6" fill="#3e3889"/></g>
+ </svg>`
+ const lid=host.querySelector('#sideLid')
+ let angle=-1
+ return {set(value){
+  if(value===angle)return
+  angle=value
+  lid.setAttribute('transform','rotate('+(-angle)+' 100 155)')
+ }}
+}

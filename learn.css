@@ -1,126 +1,190 @@
-/* The course uses the same simulation and camera as the lab. */
-.learning{word-break:keep-all}
-.learning>.heading,.learning:not([data-unit="9"]) .manual,.learning:not([data-unit="9"]) aside,.learning:not([data-unit="9"]) .settings{display:none}
-.learning .dashboard{grid-template-columns:minmax(0,.98fr) minmax(0,1.15fr);gap:20px}
-.learning .viewport{min-height:315px}
-.learning[data-unit="2"] aside,.learning.hasCamera aside{display:flex;grid-column:1/-1}
-.learning[data-unit="9"] aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
-.learning[data-unit="9"] #feed{height:182px}
-.learning:not([data-unit="9"]) aside .camera{display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto 1fr;align-items:start;gap:12px 26px}
-.learning:not([data-unit="9"]) #feed{margin:0;grid-column:2;grid-row:1/3;height:165px}
-.learning:not([data-unit="9"]) .camButtons{flex-wrap:wrap;align-self:center}
-.learning:not([data-unit="9"]) .camButtons:before{content:"카메라가 있다면 실제 손으로도 실험해 보세요. 영상은 저장되지 않아요.";width:100%;color:#687087;line-height:1.6;font-size:15px;margin-bottom:8px}
-.progress{margin-left:auto;display:flex;align-items:center;gap:15px;color:var(--purple);font-size:14px;font-weight:650}
-.progress progress{width:145px;height:8px;appearance:none;border:none;border-radius:8px;background:#e6e5f3;overflow:hidden}
-.progress progress::-webkit-progress-bar{background:#e6e5f3}
-.progress progress::-webkit-progress-value{background:var(--purple);border-radius:8px;transition:width .3s}
-#steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:9px;margin-bottom:21px}
-#steps button{height:54px;border:1px solid var(--line);background:white;color:#535b73;font-size:15px;gap:10px;border-radius:13px;padding:0 6px}
-#steps button:hover{border-color:#c0b9fc;background:#faf9ff}
-#steps button span{display:grid;place-items:center;width:26px;height:26px;font-size:14px;border-radius:50%;background:#f1f3f8;color:#69738d;font-weight:700}
-#steps button[aria-current]{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 3px 8px #5b40dc20}
-#steps button[aria-current] span{background:white;color:var(--purple)}
-#steps .passed:not([aria-current]) span{background:#dff7ef;color:#128667}
-#steps svg{stroke-width:2.6;width:16px}
-#lesson{padding:27px 29px;display:flex;flex-direction:column}
-#lesson h2{font-size:clamp(21px,1.72vw,25px);letter-spacing:-.045em;font-weight:750;line-height:1.36;margin:13px 0 8px}
-#lesson p,.reflection p,.results p{font-size:15.5px;line-height:1.64;color:#535c73}
-.eyebrow{display:flex;align-items:center;gap:9px;color:#737b91;font-size:14px;font-weight:600}
-.eyebrow b,.lessonTag{padding:5px 10px;background:var(--tint);color:var(--deep);border-radius:7px;font-size:13px;font-weight:680}
+/* Guided lessons and shared touch controls */
+body{word-break:keep-all}
+main{padding-bottom:32px}
+summary{cursor:pointer;color:#515972;font-size:15px;font-weight:650;padding:17px 22px}
+summary:hover{color:var(--deep)}
+summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2477bf;outline-offset:-3px}
+summary i{vertical-align:middle;margin-right:5px}
+[tabindex="-1"]:focus{outline:none}
+.subtle{color:#59647c;min-height:36px}
+#connect.on{background:#ffebe8;color:#aa281d;border-color:#ffc7c1}
+#connect.on:hover{background:#ffdad5}
+#toast{pointer-events:none}
+.cameraBody{padding:0 22px 20px}
+.cameraBody h2{font-size:16px}
+aside{min-width:0}
+aside .camera{order:2}
+.settings{flex:none}
+.setting .track,.sensorGrid .track{height:32px}
+input[type=range]::-webkit-slider-thumb{width:23px;height:23px}
+.sensorGrid .row button{height:40px!important;font-size:15px!important;padding:0 12px!important}
+.sensorGrid label{font-size:14px;min-height:34px}
+.sensorGrid input[type=checkbox]{width:18px;height:18px}
+#near{color:white;background:var(--purple)}
+#near:hover{background:var(--deep)}
+#mark{top:9px}
+#rulePick button{height:68px;font-size:15px;line-height:1.15;white-space:normal}
+#rulePick small{font-size:12px}
+#rulePick button span{font-size:13px}
+.code>.row{padding-top:0}
+.code{margin:16px 0}
+#sim:fullscreen{overflow:auto}
+#sim:fullscreen .viewport{flex-shrink:0}
+#scene{touch-action:pan-y}
+#scene canvas{touch-action:inherit}
+#course .heading{margin:26px 0 20px}
+.learning{max-width:1080px}
+.learning .dashboard{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:20px}
+.learning .viewport{min-height:360px}
+.learning .hint{display:none}
+.learning .metrics{margin:0;position:absolute;top:54px;display:grid;gap:12px}
+.learning .metrics div{display:grid;gap:3px;font-size:13px;color:#515d77}
+.learning .metrics strong{font-size:16px;margin:0}
+.learning .metrics i,.learning:is([data-unit="1"],[data-unit="4"]) .metrics,.learning:not(:is([data-unit="7"],[data-unit="9"])) .metrics>div:last-child{display:none}
+.learning aside{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.learning aside .cameraBody{max-width:520px;margin:auto}
+.progress{display:flex;margin-left:auto;gap:12px;align-items:center;color:var(--deep);font-weight:650;font-size:15px}
+.progress progress{width:125px;height:8px;appearance:none;border:0;background:#e4e4f3;border-radius:5px;overflow:hidden}
+.progress progress::-webkit-progress-bar{background:#e4e4f3}
+.progress progress::-webkit-progress-value{background:var(--purple)}
+#menu{margin-left:6px;height:44px}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+#steps button{background:white;border:1px solid var(--line);height:48px;justify-content:flex-start;font-size:15px}
+#steps button span,.choices span{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;background:#f0eefc;color:var(--deep);font-size:15px;flex:none}
+#steps button[aria-current],#steps button:hover{border-color:var(--purple);color:var(--deep)}
+#steps .passed span{background:#e1f8ed;color:#08765c}
+#lesson{padding:30px 32px;display:flex;flex-direction:column;align-self:stretch}
+#unitName,.lessonTag{background:var(--tint);color:var(--deep);border-radius:8px;padding:7px 11px;font-size:15px}
 .lessonTag{display:block;width:fit-content;margin:8px 0}
-#savedLesson{margin-left:auto;color:var(--deep)}
-.measureBar{display:block;height:5px;border-radius:6px;margin:4px auto 0;max-width:76px;background:linear-gradient(90deg,#806cef var(--ratio),#edecf8 var(--ratio))}
-.flow{display:grid;grid-template-columns:repeat(3,1fr);margin:19px 0 22px;padding:17px 3px;background:#f7f7fd;border-radius:14px}
-.flow>div{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
-.flow>div+div:before{content:"";position:absolute;top:45%;left:-5px;width:8px;height:8px;border:solid #c3c6db;border-width:2px 2px 0 0;transform:rotate(45deg)}
-.flow svg{width:27px;height:27px;color:#6553e7;stroke-width:1.7;margin-bottom:3px}
-.flow div:nth-child(2) svg{color:#3585cc}.flow div:last-child svg{color:#159b83}
-.flow strong{font-size:15px}.flow small{font-size:13px;color:#626d86}
-[data-unit="2"] .flow div:first-child svg{transform:scale(.78)}
-[data-unit="2"] .flow div:last-child svg{transform:scale(1.19)}
-.predict{font-weight:730;font-size:14px;color:var(--purple)}
-#lesson h3{font-size:17px;margin:7px 0 12px;line-height:1.4;font-weight:660;letter-spacing:-.03em}
-.choices,#conditions{display:flex;gap:8px}
-.choices{margin-bottom:22px}
-.choices button,#conditions button{flex:1;height:auto;min-height:40px;padding:9px 7px;white-space:normal;line-height:1.3}
-.choices button{font-size:14px;color:#4a5369}
-.choices button[aria-pressed="true"]{border-color:#7059f4;background:#f2efff;color:var(--deep);box-shadow:0 0 0 1px #7059f4 inset}
-.instruction{display:flex;align-items:flex-start;gap:9px;margin-top:auto;border-top:1px solid var(--line);padding-top:17px}
-.instruction span{display:inline-flex;color:var(--purple);margin-top:3px}
-#lesson .instruction p{font-size:14.5px;color:#515a70}
-#bench{padding:19px 24px;border-top:1px solid var(--line)}
-#bench h2{font-size:17px}
-#trialCount,#resultCount{font-size:13px;color:var(--purple);font-weight:620}
-#conditions{margin:14px 0 10px}
-#conditions button{font-size:15px;min-height:43px}
-#conditions button[aria-pressed="true"]{background:var(--deep);color:white}
-#conditions svg{width:15px;stroke-width:2.5}
-#trialStatus,#draftState{font-size:13px;color:#68728c;line-height:1.45}
-#notebook{display:grid;grid-template-columns:1.1fr 1fr;margin-top:20px}
-.results,.reflection{padding:23px 26px;min-width:0}
+#lesson h2{font-size:clamp(22px,2.1vw,28px);letter-spacing:-.043em;line-height:1.32;margin:21px 0 9px}
+#lesson p,.reflection p,.results p{font-size:17px;line-height:1.55;color:#505971}
+.choices,#conditions{display:grid;gap:10px;margin:24px 0}
+.choices button,#conditions button,#seeResults{height:auto;min-height:58px;font-size:18px;line-height:1.4;white-space:normal;text-align:left;padding:12px 18px}
+.choices button,#conditions button{justify-content:flex-start;gap:14px;border-radius:13px}
+.choices button:hover,.choices button[aria-pressed=true],#conditions .outline:hover{border-color:var(--purple);background:#f5f3ff;color:var(--deep)}
+#conditions button span{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px}
+#conditions .done{background:#e6f8f0;color:#08604b}
+#conditions .done svg{stroke-width:2.5}
+#conditions .done:hover{background:#d3f3e6}
+#conditions button:disabled{opacity:.78}
+#trialCount,#resultCount{color:var(--deep);font-weight:650;font-size:14px}
+#trialStatus,#draftState{font-size:15px;color:#515b76;line-height:1.5}
+#conditions{margin-bottom:12px}
+#presets{display:flex;gap:8px;margin-top:14px}
+#presets button{flex:1;height:48px;font-size:16px}
+#seeResults{width:100%;margin-top:12px}
+#rethink{margin:8px 0 12px}
+#why{margin-top:auto;border-top:1px solid var(--line)}
+#why summary{padding:18px 0 0}
+#concept{margin-top:12px}
+#concept p{font-size:16px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;background:#f7f7fc;border-radius:12px;padding:16px 0}
+.flow>div{display:grid;justify-items:center;text-align:center;gap:6px}
+.flow svg{color:var(--deep);width:26px;height:26px}
+.flow small{font-size:13px;color:#525a73;overflow-wrap:anywhere}
+#ruler{padding:58px 12% 16px;background:#fff}
+.scale{height:7px;border-radius:6px;background:linear-gradient(90deg,#a799ff var(--limit),#e5e7f1 var(--limit));position:relative}
+#pointer,#limit{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#limit{left:var(--limit);top:-5px;font-size:14px;color:#4f5571;font-weight:620;text-align:center}
+#limit:before{content:"";width:2px;height:17px;background:#454865;display:block;margin:0 auto 5px}
+#pointer{bottom:16px;display:flex;align-items:center;gap:6px;border-radius:10px;background:var(--deep);color:white;padding:6px 10px;transition:left .45s ease}
+#pointer:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 6px);border:6px solid transparent;border-top-color:var(--deep);border-bottom:none}
+#ruler .ends{margin:10px -8% 0;font-size:14px;color:#566079}
+@media(prefers-reduced-motion:reduce){#pointer{transition:none}}
+#notebook{display:grid;grid-template-columns:1.15fr 1fr}
+.results,.reflection{padding:26px;min-width:0}
 .results{border-right:1px solid var(--line)}
-.reflection label{font-size:18px;font-weight:710}
-.reflection p{margin:9px 0 10px;font-size:15px}
-.reflection textarea{padding:11px 14px;width:100%;resize:vertical;border-radius:11px;border:1px solid #dce0eb;line-height:1.5;font-size:15px;margin-bottom:5px}
-.reflection textarea:focus{outline:2px solid #bfb5ff}
-#observations{margin-top:15px;max-height:239px;overflow:auto}
-#observations table{width:100%;border-collapse:collapse;font-size:14px}
-#observations th{position:sticky;top:0;color:#535f79;font-size:13px;font-weight:650}
-#observations td,#observations th{padding:7px 5px;text-align:center}
-#observations button{padding:0 3px}
-#observations .emptyNote{font-size:14px;color:#737b91;text-align:center;padding:31px 12px;background:#fafafe;border:1px dashed #d6d9e7;border-radius:12px}
-#feedback{font-size:14px;padding:12px 15px;border-radius:10px;color:#186957;background:#ecf9f5;margin-top:13px}
-#lessonActions{grid-column:1/-1;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:16px 24px}
-#lessonActions button{height:43px}
-#finish{padding:0 21px}
-#bench,#lesson,#notebook{scroll-margin-top:12px}
-@media(min-width:981px) and (max-height:805px){
- #steps{margin-bottom:15px}#steps button{height:46px}
- #lesson{padding:19px 23px}#lesson h2{margin:10px 0 6px}
- .flow{margin:13px 0 14px;padding:13px 3px}.choices{margin-bottom:15px}
- .instruction{padding-top:12px}#bench{padding:16px 20px}.learning .viewport{min-height:293px}
-}
-@media(max-width:1050px){
- #steps button{font-size:14px;gap:6px}#steps{gap:6px}
- #lesson{padding:21px}.learning .dashboard{gap:14px;grid-template-columns:1fr 1fr}
- .learning .metrics div{flex-direction:column;align-items:flex-start;gap:3px}
- .learning .metrics strong{margin:0}.learning .metrics i{display:none}
- #lesson p{font-size:15px}.choices button{font-size:13px}
- #bench{padding:16px}.results,.reflection{padding:20px}
- nav{gap:25px}.tabs{gap:12px}
+.reflection label{font-size:20px;font-weight:710}
+.reflection p{margin:12px 0}
+.reflection textarea{padding:12px;width:100%;resize:vertical;border-radius:11px;border:1px solid #bcc3d5;line-height:1.5;font-size:17px;margin-bottom:5px}
+#observations{margin-top:16px;max-height:280px;overflow:auto}
+#observations table{width:100%;border-collapse:collapse;font-size:15px}
+#observations th{position:sticky;top:0;color:#535f79;font-size:14px}
+#observations td,#observations th{padding:6px 3px;text-align:center}
+#observations button{width:36px}
+#feedback{font-size:16px;padding:13px 16px;border-radius:10px;color:#12604e;background:#ecf9f5;margin-top:14px}
+#lessonActions{grid-column:1/-1;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:18px 24px}
+#lessonActions button{height:49px;font-size:17px}
+.measureBar{display:block;height:5px;border-radius:6px;margin:4px auto 0;max-width:76px;background:linear-gradient(90deg,#806cef var(--ratio),#edecf8 var(--ratio))}
+@media(max-width:1100px){
+ .tabs{gap:16px}nav{gap:28px}
+ #lesson{padding:22px}
+ .sensorGrid{grid-template-columns:1fr;gap:12px}
+ .learning .viewport{min-height:310px}
 }
 @media(max-width:850px){
- #steps{grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
- #steps button{height:43px}
- .learning .dashboard,#notebook,.learning[data-unit="9"] aside{grid-template-columns:minmax(0,1fr)}
- #lesson{padding:21px}.flow{margin:14px 0;padding:13px 3px}.choices{margin-bottom:14px}
- .instruction{padding-top:13px}.learning .viewport{min-height:325px}
- .results{border-right:0;border-bottom:1px solid var(--line)}
- .progress{gap:8px;font-size:13px}.progress progress{width:85px}
- .tabs button{font-size:14px}nav{gap:14px}.tabs{gap:8px}
+ nav{gap:14px}.tabs{gap:10px}.tabs button{font-size:14px}
+ #lesson{padding:20px}
+ .choices button,#conditions button,#seeResults{min-height:50px;font-size:16px;padding:10px 12px;gap:9px}
+ #notebook{grid-template-columns:minmax(0,1fr)}
+ .results{border:0;border-bottom:1px solid var(--line)}
+ .learning .dashboard{gap:12px}
 }
 @media(max-width:760px){
- nav{gap:5px}.tabs{justify-content:space-between;gap:0}
- .tabs button{font-size:13px;padding:0 3px;gap:4px}
- .learning:not([data-unit="9"]) aside .camera{display:block}
- .learning:not([data-unit="9"]) #feed{margin:12px 0}
- .learning:not([data-unit="9"]) .camButtons:before{font-size:14px;margin-bottom:0}
+ nav{gap:4px;padding:8px 0 0}
+ .tabs{justify-content:space-between;gap:0;height:44px}
+ .tabs button{padding:0 3px}
+ .tabs i{display:none}
+ nav:not(:has(#connect:not([hidden]))){padding:0;flex-wrap:nowrap;height:56px}
+ nav:not(:has(#connect:not([hidden]))) .tabs{height:100%;width:auto;flex:1;margin-left:12px}
+ .brand{font-size:19px;gap:5px}.brand img{width:26px;height:26px}
+ .learning .dashboard{grid-template-columns:minmax(0,1fr)}
+ .learning .viewport{height:clamp(175px,28svh,275px);flex:none;min-height:0}
+ .learning .top-left,.learning .viewtools{top:10px}
+ .learning .metrics{top:39px;gap:7px}
+ .learning .metrics div,.learning .metrics strong{font-size:12px}
+ .learning .metrics>div:last-child:not(:first-child){gap:0}
+ #course .heading{margin:10px 0;gap:8px}
+ #menu{font-size:13px;height:40px;padding:0 9px;margin:0}
+ .progress{font-size:13px}.progress progress{display:none}
+ #steps{grid-template-columns:repeat(2,1fr);gap:5px}
+ #steps button{padding:0 6px;font-size:14px}
+ #ruler{padding:44px 16% 10px}
+ #pointer{font-size:14px;bottom:12px;padding:4px 8px}
+ #limit,#ruler .ends{font-size:12px}
+ #ruler .ends{margin:10px -17% 0}
+ #lesson,.reflection,.results{padding:16px}
+ #lesson h2{margin:12px 0 5px;font-size:21px}
+ #lesson p,.reflection p,#feedback{font-size:15px}
+ #unitName{font-size:13px;padding:5px 9px}
+ .choices,#conditions{margin:14px 0;gap:7px}
+ #why summary{padding-top:12px}
+ #lessonActions{padding:12px}
+ #lessonActions button{font-size:15px;padding:0 10px}
+ #observations table,#observations th{font-size:13px}
+ #observations td,#observations th{padding:5px 1px}
+ #rulePick button{font-size:13px}
+ .manual{padding:12px}
+ .sensorGrid .row{gap:5px}
 }
-@media(max-width:540px){
- .tabs i{display:none}.tabs button{padding:0 5px;font-size:14px}#count{padding:2px 4px;font-size:10px}
- .progress{flex-direction:column;align-items:flex-end;gap:4px;font-size:12px}
- .progress progress{height:5px;width:76px}
- #steps{gap:5px}#steps button{font-size:12px;gap:4px;padding:0 2px;height:39px;border-radius:10px}
- #steps button span{width:19px;height:19px;font-size:11px}
- #lesson,.results,.reflection{padding:17px 15px}#lesson h2{font-size:20px}
- .flow small{font-size:11.5px}.flow strong{font-size:14px}
- #lesson h3{font-size:16px}.choices,#conditions{gap:5px}
- #conditions button{font-size:13px}.choices button{font-size:13px;padding:8px 3px}
- #observations table,#observations th{font-size:12px}#observations th,#observations td{padding:7px 2px}
- #lessonActions{padding:14px}#finish{padding:0 12px}
- #notebook{margin-top:14px}.learning .viewport{min-height:305px}
+@media(max-width:370px){
+ .brand{font-size:0;gap:0}
+ #course h1{font-size:16px}
+ .tabs button{font-size:13px}
+ .sensorGrid .row button{padding:0 6px!important;font-size:13px!important}
+ #rulePick button{font-size:12px}
 }
-@media(max-width:355px){
- .tabs button{font-size:12px}#steps button{font-size:11.5px}
- #steps button span{width:16px;height:16px}.progress progress{width:58px}
+
+.learning>.heading{display:none}
+#stopCamera{margin-left:auto}
+#trialStatus:empty{display:none}
+#rethink{font-size:14px}
+#feedback{word-break:keep-all;text-wrap:pretty}
+
+.manual>summary{padding:0;min-height:32px;line-height:32px}
+.manual[open]>summary{margin-bottom:12px}
+main:not(.learning) .manual[open]>summary{display:none}
+.learning[data-unit="9"] #rulePick{grid-template-columns:repeat(3,1fr)}
+.learning[data-unit="9"] :is([data-rule="0"],[data-rule="4"]){display:none}
+.learning[data-unit="9"] .manual:not([open]){padding:10px 20px}
+.learning[data-unit="9"] .viewport{min-height:280px}
+@media(max-width:760px){
+ .learning[data-unit="9"] .viewport{min-height:191px;height:26svh}
+ .learning[data-unit="9"] .metrics{gap:5px}
+ .learning[data-unit="9"] .metrics>div:last-child{display:none}
+ .learning[data-unit="9"] #conditions{margin-top:10px}
+ .learning[data-unit="9"] #trialCount{display:none}
+ #toast{bottom:10px;padding:9px 14px}
 }
+#scene.sideView{cursor:default;mask:none}
+.sideView svg{height:100%;width:100%;stroke:none}

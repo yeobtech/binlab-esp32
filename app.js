@@ -25,10 +25,10 @@ function write(k,v){try{localStorage.setItem('binlab.'+k,JSON.stringify(v));retu
 let toastTimer
 function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
 let bin
-try{bin=createBin($('scene'))}catch(e){console.error(e);toast('3D 화면을 열 수 없습니다. 브라우저의 그래픽 가속을 켜 주세요.')}
+try{bin=createBin($('scene'))}catch(e){bin=createSideView($('scene'));$('recenter').hidden=true;document.querySelector('.hint').hidden=true}
 $('recenter').onclick=()=>bin?.reset()
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('sim').requestFullscreen()}catch{toast('이 브라우저에서는 전체 화면을 지원하지 않습니다.')}}
-const defs=[['range','감지 거리',10,60,1,25,' cm'],['angle','서보모터 열림 각도',10,90,5,75,'°'],['delay','닫힘 대기 시간',0,5,.5,2,'초']]
+const defs=[['range','열리는 거리',10,60,1,25,' cm'],['angle','열리는 각도',10,90,5,75,'°'],['delay','닫기 전 기다리는 시간',0,5,.5,2,'초']]
 const cfg={rule:1}
 function paint(el){el.style.setProperty('--pct',100*(el.value-el.min)/(el.max-el.min)+'%')}
 for(const [id,name,min,max,step,def,unit] of defs){
@@ -52,6 +52,11 @@ function updateDistance(){
  $('mark').style.left='calc('+percent*100+'% + '+(9-18*percent)+'px)'
  $('mark').dataset.label='감지 '+cfg.range+' cm'
  $('mark').hidden=cfg.range<=11
+ $('ruler').style.setProperty('--limit',cfg.range/80*100+'%')
+ $('pointer').style.left=Math.min(cm/80*100,100)+'%'
+ $('pointer').hidden=!cm
+ $('handLabel').textContent=cm+' cm'
+ $('limit').textContent='기준 '+cfg.range+' cm'
  drawSensors()
 }
 $('hand').oninput=()=>{manual=+$('hand').value;updateDistance()}
@@ -120,7 +125,7 @@ function camUI(){
  updateDistance();updateMode()
  window.lessonCameraChanged?.()
 }
-function stopCam(msg='카메라로 손을 인식해 보세요'){
+function stopCam(msg='영상은 저장하지 않아요'){
  const old=stream;stream=null;cameraCM=rawSize=0
  old?.getTracks().forEach(t=>t.stop())
  video.srcObject=null;ctx.clearRect(0,0,overlay.width,overlay.height)
@@ -206,7 +211,7 @@ $('help').onclick=()=>{modal('ESP32 연결 가이드',`
 function updateMode(){
  updateDistance()
  window.lessonBoardChanged?.()
- $('mode').lastChild.textContent=board?.active?'ESP32 작동 중':stream?'카메라 실험':'시뮬레이션'
+ $('mode').lastChild.textContent=board?.active?'ESP32 작동 중':stream?'카메라 실험':'가상 실험'
  $('mode').classList.toggle('on',!!board?.active)
  $('connect').classList.toggle('on',!!board?.active)
  $('connect').lastElementChild.textContent=board?.active?'모터 제어 중지':board?'연결 취소':'ESP32 연결'
@@ -248,7 +253,7 @@ function received(b,line){
 $('connect').onclick=async()=>{
  if(board){disconnect('ESP32 연결을 종료했습니다.');return}
  const main=document.querySelector('main')
- if(main.classList.contains('learning')&&+main.dataset.unit<9)return toast('실제 ESP32는 실험실이나 학습 9단계에서 연결하세요.')
+ if(main.classList.contains('learning')&&+main.dataset.unit<9)return toast('실제 ESP32는 자유 실험이나 9단계에서 연결하세요.')
  if(!navigator.serial){toast('start.cmd를 실행하고 Chrome 또는 Edge에서 열어 주세요.');return}
  let b
  try{
@@ -326,7 +331,7 @@ $('save').onclick=()=>{
 $('history').onclick=()=>showRecords()
 function showRecords(stage){
  const visible=stage?records.filter(r=>r.stage===stage):records
- modal((stage?stage+'단계 ':'')+'실험 기록 '+visible.length+'건',visible.length?'<p>이 브라우저에 저장된 기록입니다. 각도는 모터에 보낸 값 또는 시뮬레이션 값입니다.</p><div id="list"></div><div class="actions"><button class="primary" id="csv">CSV 내려받기</button></div>':'<p>아직 기록이 없습니다. 실험실에서 실험 기록하기를 누르거나 학습 단계를 마쳐 보세요.</p>')
+ modal((stage?stage+'단계 ':'')+'실험 기록 '+visible.length+'건',visible.length?'<p>이 기기에 저장한 기록이에요. 각도는 설정에 따른 값이에요.</p><div id="list"></div><div class="actions"><button class="primary" id="csv">엑셀용 파일 받기</button></div>':'<p>아직 기록이 없습니다. 자유 실험에서 기록하기를 누르거나 학습 단계를 마쳐 보세요.</p>')
  if(!visible.length)return
  compareHistory(visible)
  visible.forEach(r=>{
