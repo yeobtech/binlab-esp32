@@ -68,7 +68,7 @@
 <div id="toast" role="status" hidden></div>
 <script src="vendor/three.min.js"></script><script src="scene.js"></script><script src="firmware.js"></script><script src="sensors.js"></script><script src="app.js"></script><script src="learn.js"></script>
 <script>
-if (location.protocol === 'http:' && location.hostname === '127.0.0.1' && 'serviceWorker' in navigator) {
+if (window.isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./offline.js').catch(error => console.warn('오프라인 저장 실패', error))
 }
 </script>
